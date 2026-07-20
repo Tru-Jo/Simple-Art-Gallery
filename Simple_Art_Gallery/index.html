@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Philippine Art Gallery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Philippine Art Gallery</h1>
+    <p>Celebrating the rich heritage of Filipino artists</p>
+  </header>
+
+  <!-- Filter controls -->
+  <div class="controls">
+    <label for="sort-select">Sort by:</label>
+    <select id="sort-select">
+      <option value="title">Title</option>
+      <option value="artist">Artist</option>
+      <option value="history">Historic Context</option>
+    </select>
+    <button id="random-btn">🎲 Random Artwork</button>
+  </div>
+
+  <!-- Gallery -->
+  <section id="gallery"></section>
+
+  <!-- Detail view -->
+  <section id="detail-view" class="detail-view hidden">
+    <button id="back-btn">← Back to Gallery</button>
+    <div id="detail-content"></div>
+  </section>
+
+  <script>
+    const artworks = [
+  // 🎨 Painting
+  {
+    category: "Painting",
+    title: "The Fruit Gatherer",
+    artist: "Fernando Cueto Amorsolo",
+    year: "1950",
+    background: "Grand Old Man of Philippine Art.",
+    history: "1940s post‑war rural resilience.",
+    location: "Vargas Museum",
+    medium: "Oil on canvas",
+    image: "images/amorsolo.jpg",
+    expanded: "Amorsolo’s radiant depictions uplifted Filipinos after WWII.",
+    detail: `Fernando Amorsolo (1892–1972) was the first recipient of the National Artist of the Philippines for Painting. 
+    Famous for his mastery of natural light, he earned the title “Grand Old Man of Philippine Art.” His paintings often depicted farmers, harvest scenes, rural landscapes, and everyday provincial life. 
+    Following World War II, Amorsolo painted peaceful countryside scenes that reflected hope and resilience. His works reminded people that the nation’s identity remained strong even after years of war. 
+    His art emphasized renewal and peace, strengthening national pride and preserving Filipino culture during rebuilding.`
+  },
+  {
+    category: "Painting",
+    title: "Spoliarium",
+    artist: "Juan Luna y Novicio",
+    year: "1884",
+    background: "One of the greatest Filipino painters of the 19th century.",
+    history: "Won gold medal at Madrid’s Exposición Nacional de Bellas Artes.",
+    location: "National Museum of Fine Arts",
+    medium: "Oil on canvas",
+    image: "images/luna.jpg",
+    expanded: "Spoliarium became a symbol of resistance against injustice.",
+    detail: `Juan Luna (1857–1899) was both painter and revolutionary. His masterpiece Spoliarium (1884) depicts fallen Roman gladiators being dragged away. 
+    Reformists like José Rizal interpreted it as an allegory of Filipino suffering under Spanish rule. 
+    The painting became a symbol of resistance against colonial abuse, inspiring intellectuals and revolutionaries by proving Filipinos deserved recognition and independence.`
+  },
+  {
+    category: "Painting",
+    title: "Granadean Arabesque",
+    artist: "José Tanig Joya",
+    year: "1963",
+    background: "National Artist for Visual Arts, pioneer of abstract expressionism.",
+    history: "Represented the Philippines at the Venice Biennale in 1963.",
+    location: "Ateneo Art Gallery",
+    medium: "Abstract painting",
+    image: "images/joya.jpg",
+    expanded: "Joya encouraged audiences to appreciate art through emotion.",
+    detail: `José Joya (1931–1995) pioneered abstract expressionism in the Philippines. 
+    His Granadean Arabesque introduced Philippine modern art to the international community. 
+    Joya’s energetic brushstrokes and vibrant colors reflected a changing society embracing modern ideas while rooted in cultural heritage.`
+  },
+
+  // 🗿 Sculpture
+  {
+    category: "Sculpture",
+    title: "Oblation",
+    artist: "Guillermo Estrella Tolentino",
+    year: "1935",
+    background: "First National Artist for Sculpture.",
+    history: "Created for the University of the Philippines.",
+    location: "UP Diliman",
+    medium: "Concrete and bronze",
+    image: "images/oblation.jpg",
+    expanded: "Symbolizes sacrifice and academic freedom.",
+    detail: `Tolentino (1890–1976) trained in Europe and blended classical style with nationalist ideals. 
+    His Oblation (1935) portrays a man offering himself in service to the nation. 
+    It symbolizes sacrifice, truth, and academic freedom, inspiring generations of students.`
+  },
+  {
+    category: "Sculpture",
+    title: "Rizal Monument",
+    artist: "Richard Kissling",
+    year: "1913",
+    background: "Swiss sculptor commissioned by colonial government.",
+    history: "Unveiled December 30, 1913 in Luneta.",
+    location: "Luneta Park, Manila",
+    medium: "Bronze and granite",
+    image: "images/rizal.jpg",
+    expanded: "Remains a strong symbol of heroism and sacrifice.",
+    detail: `Richard Kissling (1848–1919) created the Rizal Monument, unveiled in 1913. 
+    Though foreign-made, it became a sacred national symbol honoring Rizal’s martyrdom and the struggle for freedom.`
+  },
+
+  // 🎵 Music
+
+  {
+    category: "Music",
+    title: "Kay Ganda ng Ating Musika",
+    artist: "Ryan Cayabyab",
+    year: "1978",
+    background: "Composer, arranger, conductor, and educator.",
+    history: "Won the inaugural Metropop Festival in 1978.",
+    location: "N/A",
+    medium: "Song",
+    image: "images/cayabyab.jpg",
+    expanded: "Celebrates Filipino musical identity.",
+    detail: `Ryan Cayabyab (born 1954) is one of the Philippines’ most accomplished composers. 
+    His Kay Ganda ng Ating Musika celebrates the richness of Filipino music and inspires pride in local talent.`
+  },
+  {
+    category: "Music",
+    title: "Mutya ng Pasig",
+    artist: "Nicanor Abelardo",
+    year: "1920s",
+    background: "Father of the Modern Kundiman.",
+    history: "Became a classic Filipino composition.",
+    location: "N/A",
+    medium: "Kundiman song",
+    image: "images/mutya.jpg",
+    expanded: "Blended Filipino tradition with classical techniques.",
+    detail: `Nicanor Abelardo (1893–1934) elevated the kundiman by combining it with Western musical sophistication. 
+    His Mutya ng Pasig became one of the finest examples of the genre, expressing love, longing, and patriotism. 
+    Abelardo’s music preserved Filipino identity while achieving international artistic standards.`
+  },
+  {
+    category: "Music",
+    title: "Anak",
+    artist: "Ferdinand Pascual “Freddie” Aguilar",
+    year: "1977",
+    background: "Influential folk singer-songwriter.",
+    history: "Anak became an international hit.",
+    location: "N/A",
+    medium: "Folk song",
+    image: "images/anak.jpg",
+    expanded: "Its message about family resonated worldwide.",
+    detail: `Freddie Aguilar (born 1953) became one of the country’s most influential folk musicians. 
+    His song Anak (1977) became one of the best-selling Filipino songs in history, translated into dozens of languages. 
+    Its message about family relationships, parental sacrifice, and reconciliation resonated with listeners across cultures.`
+  },
+
+  // 🎬 Film
+  {
+    category: "Film",
+    title: "Maynila: Sa mga Kuko ng Liwanag",
+    artist: "Lino Brocka",
+    year: "1975",
+    background: "National Artist for Film, champion of social realism.",
+    history: "Exposed poverty and exploitation in Manila.",
+    location: "N/A",
+    medium: "Feature film",
+    image: "images/maynila.jpg",
+    expanded: "Used cinema to expose poverty and injustice.",
+    detail: `Lino Brocka (1939–1991) used cinema as a tool for activism. 
+    His Maynila: Sa mga Kuko ng Liwanag (1975) portrayed urban poverty and exploitation, challenging audiences to confront social realities. 
+    Brocka established Philippine cinema as a powerful medium for social change.`
+  },
+  {
+    category: "Film",
+    title: "Himala",
+    artist: "Ishmael Bernal",
+    year: "1982",
+    background: "National Artist for Film, known for artistic storytelling.",
+    history: "Explored faith and fanaticism.",
+    location: "N/A",
+    medium: "Feature film",
+    image: "images/himala.jpg",
+    expanded: "Explored faith, politics, and society.",
+    detail: `Ishmael Bernal (1938–1996) blended artistry with social critique. 
+    His Himala (1982), starring Nora Aunor, interrogated faith and fanaticism. 
+    Its iconic line “Walang himala!” became a cultural touchstone, encouraging critical thinking about society.`
+  },
+  {
+    category: "Film",
+    title: "Oro, Plata, Mata",
+    artist: "Peque Gallaga",
+    year: "1982",
+    background: "Master of epic storytelling.",
+    history: "Portrayed WWII’s impact on Filipino families.",
+    location: "N/A",
+    medium: "Feature film",
+    image: "images/oro.jpg",
+    expanded: "Portrayed the collapse of privilege during WWII.",
+    detail: `Peque Gallaga (1943–2020) directed Oro, Plata, Mata (1982), an epic war drama. 
+    It depicted the collapse of aristocratic privilege during WWII, showing how conflict affected both wealthy and ordinary Filipinos. 
+    Its cinematic style influenced generations of filmmakers.`
+  },
+  {
+    category: "Film",
+    title: "Dekada ’70",
+    artist: "Chito S. Roño",
+    year: "2002",
+    background: "Director known for socially relevant films.",
+    history: "Adapted from Lualhati Bautista’s novel.",
+    location: "N/A",
+    medium: "Feature film",
+    image: "images/dekada.jpg",
+    expanded: "Illustrated the impact of Martial Law on families.",
+    detail: `Chito Roño (born 1960) directed Dekada ’70 (2002), adapted from Lualhati Bautista’s novel. 
+    The film revealed how political repression during Martial Law affected family relationships, freedom of expression, and personal identity.`
+  },
+  {
+    category: "Film",
+    title: "On the Job",
+    artist: "Erik Matti",
+    year: "2013",
+    background: "Contemporary filmmaker blending genre with social critique.",
+    history: "Exposed corruption and systemic rot.",
+    location: "N/A",
+    medium: "Feature film",
+    image: "images/otj.jpg",
+    expanded: "Exposed corruption while gaining international recognition.",
+    detail: `Erik Matti (born 1965) directed On the Job (2013), a gritty crime thriller. 
+    It exposed corruption and systemic rot in Philippine society. 
+    Its raw storytelling resonated internationally, proving Philippine cinema’s global relevance.`
+  },
+
+  // 📚 Literature
+  {
+    category: "Literature",
+    title: "Florante at Laura",
+    artist: "Francisco Baltazar (Balagtas)",
+    year: "1838",
+    background: "Father of Tagalog poetry.",
+    history: "Written in 1838 during Spanish colonial rule.",
+    location: "N/A",
+    medium: "Epic poem",
+    image: "images/florante.jpg",
+    expanded: "Timeless work on justice, love, and freedom.",
+    detail: `Francisco Balagtas (1788–1862) elevated vernacular literature. 
+    Florante at Laura critiqued oppression through allegory while embedding themes of love and loyalty. 
+    It remains one of the greatest works of Filipino literature, influencing writers and students today.`
+  },
+  {
+    category: "Literature",
+    title: "Noli Me Tangere",
+    artist: "José Protacio Rizal Mercado y Alonzo Realonda",
+    year: "1887",
+    background: "National Hero and reformist writer.",
+    history: "Exposed colonial abuses through literature.",
+    location: "N/A",
+    medium: "Novel",
+    image: "images/noli.jpg",
+    expanded: "Inspired nationalism and reform.",
+    detail: `José Rizal (1861–1896) wrote Noli Me Tangere (1887), exposing abuses of clergy and colonial officials. 
+    The novel awakened nationalist consciousness and remains a cornerstone of Philippine identity.`
+  },
+  {
+    category: "Literature",
+    title: "El Filibusterismo",
+    artist: "José Protacio Rizal Mercado y Alonzo Realonda",
+    year: "1891",
+    background: "National Hero and reformist writer.",
+    history: "Darker sequel to Noli Me Tangere.",
+    location: "N/A",
+    medium: "Novel",
+    image: "images/fili.jpg",
+    expanded: "Foreshadowed revolution through themes of revenge.",
+    detail: `Rizal’s El Filibusterismo (1891) reflected growing frustration with colonial rule. 
+    Its themes of revenge and revolution foreshadowed the coming upheaval.`
+  },
+  {
+    category: "Literature",
+    title: "Banaag at Sikat",
+    artist: "Lope Kamlon Santos",
+    year: "1906",
+    background: "Father of Philippine labor literature.",
+    history: "Introduced socialist ideas to Filipino readers.",
+    location: "N/A",
+    medium: "Novel",
+    image: "images/banaag.jpg",
+    expanded: "Promoted labor rights and social justice.",
+    detail: `Lope K. Santos (1879–1963) wrote Banaag at Sikat (1906), introducing socialist ideas. 
+    It challenged readers to rethink class struggle and workers’ role in society.`
+  },
+    {
+    category: "Literature",
+    title: "Mga Ibong Mandaragit",
+    artist: "Amado Vera Hernández",
+    year: "1969",
+    background: "National Artist for Literature, labor leader.",
+    history: "Critiqued post‑war corruption and inequality.",
+    location: "N/A",
+    medium: "Novel",
+    image: "images/ibong.jpg",
+    expanded: "Combined literature with activism.",
+    detail: `Amado V. Hernandez (1903–1970) was both a writer and labor leader. 
+    His Mga Ibong Mandaragit (1969) critiqued corruption and inequality in post‑war Philippines. 
+    Hernandez believed literature should reflect real social issues, encouraging Filipinos to fight corruption, defend workers’ rights, and pursue justice.`
+  },
+
+  // 🏛 Architecture
+  {
+    category: "Architecture",
+    title: "San Agustin Church",
+    artist: "Augustinian Friars",
+    year: "1607",
+    background: "Oldest stone church in the Philippines.",
+    history: "Completed in 1607, survived wars and earthquakes.",
+    location: "Intramuros, Manila",
+    medium: "Baroque stone church",
+    image: "images/sanagustin.jpg",
+    expanded: "A UNESCO World Heritage Site.",
+    detail: `San Agustin Church is the oldest stone church in the Philippines, built by Spanish Augustinian friars. 
+    Its thick stone walls, massive buttresses, and Baroque architecture enabled it to survive earthquakes and wars. 
+    It stands today as a UNESCO World Heritage Site and one of the country’s oldest surviving structures.`
+  },
+  {
+    category: "Architecture",
+    title: "Manila Cathedral",
+    artist: "Fernando Ocampo and others",
+    year: "1958 (current structure)",
+    background: "Mother church of the Philippines.",
+    history: "First built in 1581, rebuilt multiple times after disasters.",
+    location: "Intramuros, Manila",
+    medium: "Neo‑Romanesque cathedral",
+    image: "images/cathedral.jpg",
+    expanded: "Symbolizes resilience and faith.",
+    detail: `The Manila Cathedral has been destroyed several times by earthquakes, typhoons, fires, and World War II. 
+    The current structure was completed in 1958. 
+    Its repeated reconstruction reflects the enduring faith and perseverance of the Filipino people.`
+  },
+  {
+    category: "Architecture",
+    title: "Cultural Center of the Philippines",
+    artist: "Leandro V. Locsin",
+    year: "1969",
+    background: "National Artist for Architecture, master of Brutalist design.",
+    history: "Inaugurated in 1969 as the hub of national arts.",
+    location: "Pasay City, Manila",
+    medium: "Brutalist architecture",
+    image: "images/ccp.jpg",
+    expanded: "Premier venue for Philippine arts.",
+    detail: `Leandro Locsin (1928–1994) designed the Cultural Center of the Philippines, inaugurated in 1969. 
+    Its floating concrete design remains one of the finest examples of modern Filipino architecture. 
+    The CCP became the country’s premier venue for music, theater, dance, and visual arts.`
+  },
+  {
+    category: "Architecture",
+    title: "Philippine Arena",
+    artist: "Populous (design firm)",
+    year: "2014",
+    background: "Largest indoor arena in the world.",
+    history: "Completed in 2014, symbolizing ambition and engineering prowess.",
+    location: "Bulacan, Philippines",
+    medium: "Modern mega‑structure",
+    image: "images/arena.jpg",
+    expanded: "Hosts major international events.",
+    detail: `The Philippine Arena, completed in 2014, has a seating capacity of more than 50,000. 
+    It showcases advanced engineering and large‑scale design. 
+    The arena has hosted religious gatherings, concerts, sporting events, and international performances, symbolizing the country’s ability to deliver world‑class infrastructure.`
+  }
+];
+
+    // Rendering logic
+    const gallery = document.getElementById('gallery');
+    const detailView = document.getElementById('detail-view');
+    const detailContent = document.getElementById('detail-content');
+    const backBtn = document.getElementById('back-btn');
+    const sortSelect = document.getElementById('sort-select');
+    const randomBtn = document.getElementById('random-btn');
+
+    function renderGallery(sortedArtworks) {
+      gallery.innerHTML = "";
+      const categories = [...new Set(sortedArtworks.map(a => a.category))];
+      categories.forEach(cat => {
+        const section = document.createElement('div');
+        section.innerHTML = `<h2>${cat}</h2>`;
+        const grid = document.createElement('div');
+        grid.className = 'category-grid';
+
+        sortedArtworks.filter(a => a.category === cat).forEach(art => {
+          const card = document.createElement('div');
+          card.className = 'artwork';
+          card.innerHTML = `
+            <img src="${art.image}" class="thumbnail">
+            <div class="info">
+              <h3>${art.title}</h3>
+              <p><strong>Artist:</strong> ${art.artist}</p>
+              <p><strong>Background:</strong> ${art.background}</p>
+              <p><strong>Historic Context:</strong> ${art.history}</p>
+              <p><strong>Location:</strong> ${art.location}</p>
+            </div>
+          `;
+          grid.appendChild(card);
+
+          card.querySelector('.thumbnail').onclick = () => showDetail(art);
+        });
+
+        section.appendChild(grid);
+        gallery.appendChild(section);
+      });
+    }
+
+    function showDetail(art) {
+  gallery.style.display = "none";
+  detailView.classList.remove("hidden");
+  detailContent.innerHTML = `
+    <h2>${art.title}</h2>
+    <img src="${art.image}" class="full-image">
+    <p><strong>Artist:</strong> ${art.artist}</p>
+    <p><strong>Year:</strong> ${art.year}</p>
+    <p><strong>Medium/Artform:</strong> ${art.medium}</p>
+    <p><strong>Location:</strong> ${art.location}</p>
+    <div class="detail-text">
+      <h3>Detailed Explanation</h3>
+      <p>${art.detail}</p>
+    </div>
+  `;
+}
+
+
+    // Sorting
+    sortSelect.onchange = () => {
+      const key = sortSelect.value;
+      const sorted = [...artworks].sort((a,b) => a[key].localeCompare(b[key]));
+      renderGallery(sorted);
+    };
+
+    // Random artwork
+    randomBtn.onclick = () => {
+      const randomArt = artworks[Math.floor(Math.random() * artworks.length)];
+      showDetail(randomArt);
+    };
+
+    // Back button
+    backBtn.onclick = () => {
+      detailView.classList.add("hidden");
+      gallery.style.display = "block";
+    };
+
+    // Initial render
+    renderGallery(artworks);
+  </script>
+</body>
+</html>
